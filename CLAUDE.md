@@ -31,11 +31,13 @@ src/tools.js         design tools (tape, clearances, paths, floors, roof, decor,
                      call hooks defined here (planExtrasSVG, buildExtra, extraChecks, rimBands...).
                      It must not contain the strings __HEAD__, __DEFAULT__ or a closing script tag.
 data/default-plan.json  the house as drafted from the sketch ("Reset to sketch" restores it)
-data/plan-*.json     built-in designs (today: plan-v2.json = "V2", from reference/sketch-v2b.jpeg).
+data/plan-*.json     built-in designs (today: plan-v2.json = "V2", from reference/sketch-v2b.jpeg; plan-dec-new.json =
+                     "Dec new", the ADU from the Dec 26 room sheets in reference/adu-dec-26.pdf).
                      build.mjs embeds every data/plan-<key>.json as BUILTIN_PLANS[<key>] (placeholder
                      __BUILTINS__); they show in the Designs menu and Specs > Plan options next to
                      Main plan. Saving one stores a normal option under the same slot, which then wins.
 scripts/make-plan-v2.py  regenerates data/plan-v2.json (edit the numbers there, not the JSON)
+scripts/make-plan-dec-new.py  same for data/plan-dec-new.json
 scripts/build.mjs    assembles dist/index.html; also used by dev.mjs and check.mjs
 reference/           original sketch photo + the 2D architectural plan (SVG/PNG)
 ```
