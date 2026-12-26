@@ -20,6 +20,7 @@ MASTER_N = HALL_S + ft(3, 4)
 BATH_E = A + ft(19, 5)
 BATH_W = BATH_E - ft(7, 11)
 BATH_N = MASTER_N - ft(10, 3)
+SINK_D, SHOWER_D = ft(1, 7), ft(3, 8)   # 19" sink cabinet, 44" shower
 TOI_S = BATH_N + E / 2 + ft(2, 7) + I / 2   # 31" toilet space, wall face to wall face
 CLO_W = BATH_E - ft(11, 4.5)  # closet 11'-4.5" x 13'
 CLO_S = KIT_S + 13
@@ -52,11 +53,11 @@ doors = [
     D('d4', 'Back door', 8.6, KIT_S, 5.6, KIT_S, 1, '36" door between the pantry and the fridge'),
     D('d5', 'Office door', A + 0.25, HALL_S, A + 3.25, HALL_S, -1, '36"'),
     D('d6', 'Master door', A + 0.25, MASTER_N, A + 3.25, MASTER_N, 1, '36" door from the hall'),
-    D('d7', 'Bath barn door', BATH_W + 1.92, MASTER_N, BATH_W + 5.92, MASTER_N, 1,
-      '48" barn door beside the sink cabinet; slides west over the master wall', 'barn'),
+    D('d7', 'Bath barn door', BATH_W + I / 2 + SINK_D, MASTER_N, BATH_E - E / 2 - SHOWER_D, MASTER_N, 1,
+      'Fills the gap between the sink cabinet and the shower, as on the bath sheet (marked 48"); slides west over the master wall', 'barn'),
     D('d8', 'Closet barn door', BATH_E - 4, KIT_S, BATH_E - ft(7, 5), KIT_S, 1, "4' to 7'-5\" from the corner; it slides onto the 4' of wall by the corner", 'barn'),
-    D('d9', 'Bath side door', BATH_W + 4.25, BATH_N, BATH_W + 1.92, BATH_N, -1,
-      'Bath sheet: "door to bath toilet" on this wall (drawn as a pocket door). With the bath turned it opens outside: check'),
+    D('d9', 'Bath side door', BATH_W + 5.2, BATH_N, BATH_W + 2.87, BATH_N, 1,
+      'Bath sheet: "door to bath toilet" on this wall (drawn as a pocket door). With the bath turned it opens outside: check', 'barn'),
 ]
 def N(i, name, a, b, c, d, sill, head, note=''):
     return dict(id=i, name=name, x1=round(a, 3), y1=round(b, 3), x2=round(c, 3), y2=round(d, 3), sill=sill, head=head, note=note)
@@ -85,8 +86,8 @@ def It(i, label, kind, cx, cy, w, d, h, rot, color, note='', **kw):
 items = [
     # Bath
     It('i1', 'Toilet', 'toilet', BATH_E - 0.25 - 1.0, (BATH_N + E / 2 + TOI_S - I / 2) / 2, 2.0, 1.5, 2.5, 180, '#f4f4f4'),
-    It('i2', 'Shower', 'shower', BATH_E - 0.17 - ft(3, 8) / 2, TOI_S + 0.17 + 2.5, 5, ft(3, 8), 7, 90, '#e8e8ea', "5' (60\") x 3'-8\" (44\")"),
-    It('i3', 'Sink cabinet', 'vanity', BATH_W + 0.17 + 0.875, (BATH_N + MASTER_N) / 2, round(MASTER_N - BATH_N - 0.4, 2), 1.75, 2.8, 90, '#5a4636',
+    It('i2', 'Shower', 'shower', BATH_E - E / 2 - SHOWER_D / 2, (TOI_S + I / 2 + MASTER_N - I / 2) / 2, round(MASTER_N - TOI_S - I, 2), SHOWER_D, 7, 90, '#e8e8ea', "3'-8\" (44\") deep, runs from the toilet wall to the master wall as drawn"),
+    It('i3', 'Sink cabinet', 'vanity', BATH_W + I / 2 + SINK_D / 2, (BATH_N + E / 2 + MASTER_N - I / 2) / 2, round(MASTER_N - BATH_N - E / 2 - I / 2, 2), SINK_D, 2.8, 90, '#5a4636',
        'Runs the full wall', top='marble'),
     # Kitchen
     It('i5', 'Kitchen island', 'island', A - 2 - 4 - ft(4, 2) / 2, LIV_S + ft(6, 8) / 2, ft(4, 2), ft(6, 8), 3, 0, '#3a4a5a', '50" x 80", 48" aisle to the counter', top='quartz'),
