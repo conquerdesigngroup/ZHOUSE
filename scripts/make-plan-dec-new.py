@@ -1,119 +1,121 @@
-# Generates data/plan-dec-new.json ("Dec new") from the ADU room sheets dated Dec 26 2026
-# (reference/adu-dec-26.pdf: bath, kitchen/entry/pantry, closet + laundry, master, office, living).
-# Each sheet is one room with its own measurements; the sheets don't show how the rooms join, so the
-# layout below is a best fit (see the notes on each piece). Re-run: python3 scripts/make-plan-dec-new.py
+# Generates data/plan-dec-new.json ("Dec new"), the back-garage ADU.
+# Sizes come from the Dec 26 2026 room sheets (reference/adu-dec-26.pdf: bath, kitchen/entry/pantry,
+# closet + laundry, master, office, living). Placement comes from the overhead sketch of Dec 26
+# (reference/adu-dec-26-overhead.jpeg). Most sheets are drawn turned relative to the overhead sketch:
+# kitchen, living, office and master are turned 90 deg left; the closet 90 deg right; the bath is as drawn.
+# Re-run: python3 scripts/make-plan-dec-new.py
 import json, os
 root = os.path.join(os.path.dirname(__file__), '..')
 base = json.load(open(os.path.join(root, 'data/default-plan.json')))
 E, I = 0.5, 0.33
 ft = lambda f, i=0: round(f + i / 12.0, 3)
 
-# Key lines (feet). West half = living over kitchen; east half = office/hall/bath over master, closet below.
-A = ft(19, 11)            # living (19'-2" inside) | office, hall, master
-LIV_S = 13.0              # living is 13' deep, kitchen below it
-KIT_S = 25.5              # kitchen 12'-6" deep
-ENT_E = ft(5, 4)          # entry / closet / pantry column, 5'-4" (64")
-HALL_S = ft(9, 3.5)       # office left wall 9'-3.5" (111.5"), then the 3'-4" (40") hall
-HALL_E = A + ft(4, 1.5)   # hall 49.5" wide
-MASTER_N = HALL_S + ft(3, 4)
-# Bath: 7'-9" (95") along the master wall x 10'-3" (123") deep, turned 90 deg right from the sheet
-BATH_E = A + ft(19, 5)
-BATH_W = BATH_E - ft(7, 11)
-BATH_N = MASTER_N - ft(10, 3)
-SINK_D, SHOWER_D = ft(1, 7), ft(3, 8)   # 19" sink cabinet, 44" shower
-TOI_S = BATH_N + E / 2 + ft(2, 7) + I / 2   # 31" toilet space, wall face to wall face
-CLO_W = BATH_E - ft(11, 4.5)  # closet 11'-4.5" x 13'
-CLO_S = KIT_S + 13
+# Columns (west to east): nook/bath, office, living | master, kitchen | closet, unlabeled space
+LW = 13.0                    # living 13' wide; office 111.5" + 40" hall = 12'-7.5" plus walls
+MW = LW + ft(12, 8)          # master 12'-8" (48" + 56" window + 48"); kitchen sheet says 12'-6"
+RW = MW + 13                 # closet 13' (156") x 11'-4.5" (136.5")
+# Rows
+BATH_S = ft(7, 11)           # bath 7'-9" (95") deep + wall
+BATH_W = LW - ft(10, 3) - I  # bath 10'-3" (123") wide, against the master
+LIV_N = BATH_S + 9           # office 9' (108") deep below the bath
+HALL_N = LIV_N - ft(4, 1.5)  # hall 49.5" x 40"
+HALL_W = LW - ft(3, 4)
+S = LIV_N + ft(19, 2)        # living 19'-2" deep sets the south wall
+KIT_N = S - ft(19, 11)       # kitchen 14'-7" + 5'-4" entry/pantry = 19'-11"
+CLO_S = ft(11, 4.5)
+PAN_N = S - ft(5, 4)         # pantry 5' x 5' (64" with walls)
+PAN_W = MW - ft(5, 4)        # pantry 5' x 5'
+CC_W = PAN_W - ft(2, 2)      # coat closet 24" deep, beside the pantry; entry keeps its 60"
 
 def W(i, a, b, c, d, ext=False, h=None, note=''):
     return dict(id=i, x1=round(a, 3), y1=round(b, 3), x2=round(c, 3), y2=round(d, 3), t=E if ext else I, ext=ext, h=h, note=note)
 walls = [
-    W('w1', 0, 0, BATH_W, 0, True), W('w2', BATH_W, 0, BATH_W, BATH_N, True),
-    W('w3', BATH_W, BATH_N, BATH_E, BATH_N, True, note='North of the bath is left outside; no sheet covers that corner'),
-    W('w4', BATH_E, BATH_N, BATH_E, CLO_S, True),
-    W('w5', BATH_E, CLO_S, CLO_W, CLO_S, True), W('w6', CLO_W, CLO_S, CLO_W, KIT_S, True),
-    W('w7', CLO_W, KIT_S, 0, KIT_S, True), W('w8', 0, KIT_S, 0, 0, True),
-    W('w9', A, 0, A, ft(9, 7), note="Living right wall: 9'-7\" (115\") solid, then the 2'-9\" opening to the hall"),
-    W('w10', A, ft(9, 7) + ft(2, 9.5), A, KIT_S),
-    W('w11', A, HALL_S, HALL_E, HALL_S, note='Hall / office'), W('w12', HALL_E, HALL_S, HALL_E, MASTER_N),
-    W('w13', A, MASTER_N, BATH_E, MASTER_N, note='Hall, office and bath / master'),
-    W('w14', BATH_W, BATH_N, BATH_W, MASTER_N, note='Office / bath'),
-    W('w16', BATH_E - ft(3, 8) - 0.17, TOI_S, BATH_E, TOI_S, note='Toilet / shower divider (31" toilet space)'),
-    W('w17', CLO_W, KIT_S, BATH_E, KIT_S, note='Master / closet'),
-    W('w18', 0, 18, ENT_E, 18, note="Coat closet, 24\" deep"), W('w19', 0, ft(20, 2), ENT_E, ft(20, 2), note="Pantry 5' x 5'"),
-    W('w20', ENT_E, 18, ENT_E, KIT_S),
+    W('w1', 0, 0, RW, 0, True), W('w2', RW, 0, RW, S, True), W('w3', RW, S, 0, S, True), W('w4', 0, S, 0, 0, True),
+    W('w5', BATH_W, 0, BATH_W, BATH_S, note='Bath / nook'), W('w6', 0, BATH_S, LW, BATH_S, note='Bath and nook / office'),
+    W('w7', LW, 0, LW, LIV_N, note='Bath, office and hall / master'),
+    W('w8', BATH_W + ft(2, 7) + I, 0, BATH_W + ft(2, 7) + I, ft(3, 8) + E / 2 + I / 2, note='Toilet / shower divider (31" toilet space)'),
+    W('w9', HALL_W, HALL_N, LW, HALL_N, note='Office / hall'), W('w10', HALL_W, HALL_N, HALL_W, LIV_N),
+    W('w11', 0, LIV_N, HALL_W + 0.08, LIV_N, note="Living north wall: solid, then the 2'-9.5\" opening into the hall"),
+    W('w12', LW, KIT_N, MW, KIT_N, note='Master / kitchen'),
+    W('w13', MW, 0, MW, S, note='Master and kitchen / closet and unlabeled space'),
+    W('w14', MW, CLO_S, RW, CLO_S, note='Closet / unlabeled space'),
+    W('w15', CC_W, PAN_N, MW, PAN_N, note='Coat closet and pantry'), W('w16', CC_W, PAN_N, CC_W, S), W('w17', PAN_W, PAN_N, PAN_W, S),
 ]
 def D(i, name, a, b, c, d, s, note='', typ='swing'):
     return dict(id=i, name=name, type=typ, x1=round(a, 3), y1=round(b, 3), x2=round(c, 3), y2=round(d, 3), swing=s, h=None, note=note)
-GUESS = 'Placement between rooms is a best fit; the sheets are drawn one room at a time'
 doors = [
-    D('d1', 'Entry door', 0, 16.6, 0, 13.6, 1, '36" entry door'),
-    D('d2', 'Coat closet door', 5.0, 18, 3.0, 18, 1),
-    D('d3', 'Pantry door', ENT_E, 25.0, ENT_E, 22.5, -1, 'Swings into the pantry so it clears the back door'),
-    D('d4', 'Back door', 8.6, KIT_S, 5.6, KIT_S, 1, '36" door between the pantry and the fridge'),
-    D('d5', 'Office door', A + 0.25, HALL_S, A + 3.25, HALL_S, -1, '36"'),
-    D('d6', 'Master door', A + 0.25, MASTER_N, A + 3.25, MASTER_N, 1, '36" door from the hall'),
-    D('d7', 'Bath barn door', BATH_W + I / 2 + SINK_D, MASTER_N, BATH_E - E / 2 - SHOWER_D, MASTER_N, 1,
-      'Fills the gap between the sink cabinet and the shower, as on the bath sheet (marked 48"); slides west over the master wall', 'barn'),
-    D('d8', 'Closet barn door', BATH_E - 4, KIT_S, BATH_E - ft(7, 5), KIT_S, 1, "4' to 7'-5\" from the corner; it slides onto the 4' of wall by the corner", 'barn'),
-    D('d9', 'Bath side door', BATH_W + 5.2, BATH_N, BATH_W + 2.87, BATH_N, 1,
-      'Bath sheet: "door to bath toilet" on this wall (drawn as a pocket door). With the bath turned it opens outside: check', 'barn'),
+    D('d1', 'Entry door', LW + 1.2, S, LW + 4.2, S, -1, '36" entry door'),
+    D('d2', 'Coat closet door', CC_W, S - 0.6, CC_W, S - 2.6, 1),
+    D('d3', 'Pantry door', PAN_W + 0.3, PAN_N, PAN_W + 2.8, PAN_N, 1),
+    D('d4', 'Side door', MW, PAN_N - 0.1, MW, PAN_N - 3.1, 1, '36" door between the pantry and the fridge, into the unlabeled space'),
+    D('d5', 'Office door', HALL_W, LIV_N - 0.3, HALL_W, LIV_N - 3.3, -1, '36" from the hall'),
+    D('d6', 'Master door', LW, KIT_N - 0.15, LW, KIT_N - 3.15, 1, '36" from the hall'),
+    D('d7', 'Bath barn door', LW, ft(3, 8) + 0.45, LW, BATH_S - 0.165 - ft(1, 7), -1,
+      'Fills the gap between the shower and the sink cabinet as on the bath sheet (marked 48")', 'barn'),
+    D('d8', 'Closet barn door', MW, 7.42, MW, 4, 1, "4' to 7'-5\" from the north corner, as on the master sheet", 'barn'),
+    D('d9', 'Toilet-side door', BATH_W, 2.9, BATH_W, 5.23, 1, 'Bath sheet: "door to bath toilet" (drawn as a pocket door). Opens into the nook', 'barn'),
 ]
 def N(i, name, a, b, c, d, sill, head, note=''):
     return dict(id=i, name=name, x1=round(a, 3), y1=round(b, 3), x2=round(c, 3), y2=round(d, 3), sill=sill, head=head, note=note)
+lw0 = LIV_N + (230 - 135.5) / 12.0
 windows = [
-    N('win1', 'Living window', ft(5, 5), 0, ft(5, 5) + ft(5, 10.5), 0, ft(3, 2), 6.67, '70.5" wide, 38" off the floor, 65" from the corner'),
-    N('win2', 'Master window', BATH_E, MASTER_N + 4.1, BATH_E, MASTER_N + 4.1 + ft(4, 8), 2.5, 6.67, "56\" wide with 48\" of wall each side; sill height not given"),
+    N('win1', 'Living window', 0, round(lw0, 3), 0, round(lw0 + 70.5 / 12, 3), ft(3, 2), 6.67, '70.5" wide, 38" off the floor, 65" from the corner'),
+    N('win2', 'Master window', LW + 4, 0, LW + 4 + ft(4, 8), 0, 2.5, 6.67, "56\" wide with 48\" of wall each side; sill height not given"),
 ]
 def R(i, name, x, y, w, d, mat, col, note=''):
     return dict(id=i, name=name, x=round(x, 3), y=round(y, 3), w=round(w, 3), d=round(d, 3), ceil=None, floor=col, note=note, floorMat=mat)
-WOOD, TILE, LVP = '#9b7653', '#e8e4dc', '#b9b2a6'
+WOOD, TILE, LVP, CONC = '#9b7653', '#e8e4dc', '#b9b2a6', '#8d8a84'
 rooms = [
-    R('r1', 'Living Room', 0, 0, A, LIV_S, 'wood', WOOD, "19'-2\" x 13'"),
-    R('r2', 'Kitchen', ENT_E, LIV_S, A - ENT_E, KIT_S - LIV_S, 'wood', WOOD, "14'-7\" (175\") x 12'-6\" (150\")"),
-    R('r3', 'Entry', 0, LIV_S, ENT_E, 18 - LIV_S, 'tile24', '#8d8a84', '5\' (60") long'),
-    R('r4', 'Coat Closet', 0, 18, ENT_E, ft(2, 2), 'lvp', LVP),
-    R('r5', 'Pantry', 0, ft(20, 2), ENT_E, KIT_S - ft(20, 2), 'lvp', LVP, "5' x 5'"),
-    R('r6', 'Office', A, 0, BATH_W - A, HALL_S, 'wood', WOOD, "Sheet: 11' (132\") across"),
-    R('r8', 'Office', HALL_E, HALL_S, BATH_W - HALL_E, MASTER_N - HALL_S, 'wood', WOOD, '60.5" from the hall'),
-    R('r9', 'Hall', A, HALL_S, HALL_E - A, MASTER_N - HALL_S, 'wood', WOOD, '49.5" x 40"'),
-    R('r10', 'Bath', BATH_W, BATH_N, BATH_E - BATH_W, MASTER_N - BATH_N, 'hex', TILE, "7'-9\" (95\") x 10'-3\" (123\"), turned 90 deg right from the sheet"),
-    R('r11', 'Master Bedroom', A, MASTER_N, BATH_E - A, KIT_S - MASTER_N, 'wood', WOOD, 'Width not on the sheet: set by the office + bath above'),
-    R('r12', 'Closet + Laundry', CLO_W, KIT_S, BATH_E - CLO_W, CLO_S - KIT_S, 'lvp', LVP, "11'-4.5\" (136.5\") x 13' (156\")"),
+    R('r1', 'Nook', 0, 0, BATH_W, BATH_S, 'wood', WOOD, "Office sheet gives 4'-8\" (56\") here; the bath's 10'-3\" leaves only this much of the 13' width"),
+    R('r2', 'Bath', BATH_W, 0, LW - BATH_W, BATH_S, 'hex', TILE, "10'-3\" (123\") x 7'-9\" (95\")"),
+    R('r3', 'Office', 0, BATH_S, HALL_W, LIV_N - BATH_S, 'wood', WOOD, "9' (108\") deep; the office sheet's 11' side doesn't fit under the bath"),
+    R('r4', 'Office', HALL_W, BATH_S, LW - HALL_W, HALL_N - BATH_S, 'wood', WOOD),
+    R('r5', 'Hall', HALL_W, HALL_N, LW - HALL_W, LIV_N - HALL_N, 'wood', WOOD, '49.5" x 40"'),
+    R('r6', 'Living Room', 0, LIV_N, LW, S - LIV_N, 'wood', WOOD, "13' x 19'-2\""),
+    R('r7', 'Master Bedroom', LW, 0, MW - LW, KIT_N, 'wood', WOOD, "12'-8\" wide; depth is not on the sheet, set by the kitchen"),
+    R('r8', 'Kitchen', LW, KIT_N, MW - LW, PAN_N - KIT_N, 'wood', WOOD, "12'-6\" (150\") x 14'-7\" (175\")"),
+    R('r9', 'Entry', LW, PAN_N, CC_W - LW, S - PAN_N, 'tile24', CONC),
+    R('r10', 'Coat Closet', CC_W, PAN_N, PAN_W - CC_W, S - PAN_N, 'lvp', LVP, '24" deep'),
+    R('r11', 'Pantry', PAN_W, PAN_N, MW - PAN_W, S - PAN_N, 'lvp', LVP, "5' x 5'"),
+    R('r12', 'Closet + Laundry', MW, 0, RW - MW, CLO_S, 'lvp', LVP, "13' (156\") x 11'-4.5\" (136.5\")"),
+    R('r13', 'Unlabeled space', MW, CLO_S, RW - MW, S - CLO_S, 'concrete', CONC, 'Inside the outline on the overhead sketch, not labeled'),
 ]
 def It(i, label, kind, cx, cy, w, d, h, rot, color, note='', **kw):
     o = dict(id=i, label=label, kind=kind, cx=round(cx, 3), cy=round(cy, 3), w=w, d=d, h=h, rot=rot, color=color, note=note); o.update(kw); return o
+bw = BATH_W + I / 2
+dv = BATH_W + ft(2, 7) + I
+isl_cy = S - 167 / 12.0 + ft(4, 2) / 2
 items = [
-    # Bath
-    It('i1', 'Toilet', 'toilet', BATH_E - 0.25 - 1.0, (BATH_N + E / 2 + TOI_S - I / 2) / 2, 2.0, 1.5, 2.5, 180, '#f4f4f4'),
-    It('i2', 'Shower', 'shower', BATH_E - E / 2 - SHOWER_D / 2, (TOI_S + I / 2 + MASTER_N - I / 2) / 2, round(MASTER_N - TOI_S - I, 2), SHOWER_D, 7, 90, '#e8e8ea', "3'-8\" (44\") deep, runs from the toilet wall to the master wall as drawn"),
-    It('i3', 'Sink cabinet', 'vanity', BATH_W + I / 2 + SINK_D / 2, (BATH_N + E / 2 + MASTER_N - I / 2) / 2, round(MASTER_N - BATH_N - E / 2 - I / 2, 2), SINK_D, 2.8, 90, '#5a4636',
-       'Runs the full wall', top='marble'),
+    # Bath: as on its sheet. Toilet NW, shower NE, double sink along the office wall
+    It('i1', 'Toilet', 'toilet', (bw + dv - I / 2) / 2, E / 2 + 1.0, 2.0, 1.5, 2.5, 90, '#f4f4f4'),
+    It('i2', 'Shower', 'shower', (dv + I / 2 + LW - I / 2) / 2, E / 2 + ft(3, 8) / 2, round(LW - I / 2 - dv - I / 2, 2), ft(3, 8), 7, 0, '#e8e8ea', "3'-8\" (44\") deep"),
+    It('i3', 'Sink cabinet', 'vanity', (bw + LW - I / 2) / 2, BATH_S - I / 2 - ft(1, 7) / 2, round(LW - I / 2 - bw - 0.2, 2), ft(1, 7), 2.8, 0, '#5a4636', 'Two sinks', top='marble'),
     # Kitchen
-    It('i5', 'Kitchen island', 'island', A - 2 - 4 - ft(4, 2) / 2, LIV_S + ft(6, 8) / 2, ft(4, 2), ft(6, 8), 3, 0, '#3a4a5a', '50" x 80", 48" aisle to the counter', top='quartz'),
-    It('i6', 'Counter', 'counter', A - 1.17, (LIV_S + 0.4 + KIT_S - 2) / 2, 2, round(KIT_S - 2 - LIV_S - 0.6, 2), 3, 0, '#e6e1d8', '24" deep; microwave spot below the range', top='quartz'),
-    It('i7', 'Stove / oven', 'range', A - 0.17 - 1.05, 20.1, 3, 2.1, 3.05, 270, '#2d2e33', '36"'),
-    It('i8', 'Fridge', 'fridge', 8.9 + 1.25, KIT_S - 1.55, 2.5, 2.6, 6, 180, '#b9bec6', '30"'),
-    It('i9', 'Cabinets', 'counter', (11.5 + A - 0.2) / 2, KIT_S - 1.17, round(A - 0.2 - 11.5, 2), 2, 3, 0, '#e6e1d8', top='quartz'),
-    It('i10', 'Pantry shelves', 'shelf', 0.25 + 0.65, ft(20, 2) + 2.75, 4.6, 1.3, 7, 90, '#c8b89c'),
-    # Living
-    It('i11', 'Sofa', 'sofa', A / 2, 8.0, 7.5, 3, 2.8, 0, '#5c5f78', 'Placeholder furniture; not drawn on the sheet'),
-    # Master
-    It('i12', 'King bed', 'bed', A + 0.2 + 3.4, 20.35, 6.8, 6.4, 2, 180, '#4a3f36'),
-    It('i13', 'Dresser', 'cabinet', A + 6.4, MASTER_N + 0.17 + 0.75, 5.6, 1.5, 3, 0, '#6b5544'),
-    It('i14', 'TV', 'tv', A + 6.4, MASTER_N + 0.35, 4.75, 0.3, 2.7, 0, '#111114', 'Above the dresser', elev=3.8),
-    It('i15', 'Chair', 'chair', BATH_E - 1.9, MASTER_N + 4.3, 2.8, 2.8, 2.8, 270, '#7a6a8e'),
-    It('i16', 'Side table', 'table', BATH_E - 1.6, MASTER_N + 4.1 + ft(4, 8) / 2, 1.6, 2.2, 2, 90, '#6b5544'),
-    It('i17', 'Chair', 'chair', BATH_E - 1.9, MASTER_N + 4.1 + ft(4, 8) + 0.6, 2.8, 2.8, 2.8, 270, '#7a6a8e'),
-    # Office
-    It('i18', 'Desk', 'table', A + 4, 2.2, 5, 2.5, 2.5, 0, '#6b5544', 'Placeholder furniture; not drawn on the sheet'),
+    It('i4', 'Counter', 'counter', (LW + I / 2 + MW - I / 2 - 2) / 2, KIT_N + I / 2 + 1, round(MW - I / 2 - 2 - LW - I / 2, 2), 2, 3, 0, '#e6e1d8', '24" deep', top='quartz'),
+    It('i5', 'Stove / oven', 'range', LW + 5.7 + 1.5, KIT_N + I / 2 + 1.05, 3, 2.1, 3.05, 0, '#2d2e33', '36"'),
+    It('i6', 'Cabinets', 'counter', MW - I / 2 - 1, (KIT_N + I / 2 + 2 + PAN_N - 5.75) / 2, round(PAN_N - 5.75 - KIT_N - I / 2 - 2, 2), 2, 3, 90, '#e6e1d8', 'Microwave spot', top='quartz'),
+    It('i7', 'Fridge', 'fridge', MW - I / 2 - 1.3, PAN_N - 3.25 - 1.25, 2.5, 2.6, 6, 90, '#b9bec6', '30"'),
+    It('i8', 'Kitchen island', 'island', LW + 0.2 + ft(6, 8) / 2, isl_cy, ft(6, 8), ft(4, 2), 3, 0, '#3a4a5a', '80" x 50", 48" aisle to the counter', top='quartz'),
+    It('i9', 'Island sink', 'sink', LW + 0.2 + ft(6, 8) / 2, isl_cy, 2.5, 1.6, 3, 0, '#9aa3ad', 'Drawn on the overhead sketch'),
+    It('i10', 'Pantry shelves', 'shelf', (PAN_W + MW) / 2, S - E / 2 - 0.65, 4.6, 1.3, 7, 0, '#c8b89c'),
+    # Living / office (placeholders)
+    It('i11', 'Sofa', 'sofa', LW - 4.5, LIV_N + 10, 7.5, 3, 2.8, 90, '#5c5f78', 'Placeholder furniture; not drawn'),
+    It('i12', 'Desk', 'table', 3.5, BATH_S + 1.8, 5, 2.5, 2.5, 0, '#6b5544', 'Placeholder furniture; not drawn'),
+    # Master: bed head on the kitchen wall, dresser + TV on the bath/office wall, chairs at the window
+    It('i13', 'King bed', 'bed', LW + 7.6, KIT_N - I / 2 - 3.4, 6.8, 6.4, 2, 90, '#4a3f36'),
+    It('i14', 'Dresser', 'cabinet', LW + I / 2 + 0.75, 10.1, 5, 1.5, 3, 90, '#6b5544'),
+    It('i15', 'TV', 'tv', LW + I / 2 + 0.2, 10.1, 4.75, 0.3, 2.7, 90, '#111114', 'Above the dresser', elev=3.8),
+    It('i16', 'Chair', 'chair', LW + 3.4, 1.9, 2.8, 2.8, 2.8, 180, '#7a6a8e'),
+    It('i17', 'Side table', 'table', LW + 4 + ft(4, 8) / 2, 1.3, 2.2, 1.6, 2, 0, '#6b5544'),
+    It('i18', 'Chair', 'chair', LW + 4 + ft(4, 8) + 1.3, 1.9, 2.8, 2.8, 2.8, 180, '#7a6a8e'),
     # Closet + laundry
-    It('i19', 'Washer / dryer', 'washer', BATH_E - 0.25 - 1.25, KIT_S + 0.25 + 1.5, 2.5, 3, 6.33, 0, '#eceef0', 'W/D, 36" deep, on the 4\' of wall by the barn door'),
-    It('i20', 'Island storage', 'cabinet', (CLO_W + BATH_E) / 2, KIT_S + 6.6, 4, 4, 3, 0, '#e6e1d8', "4' x 4'"),
-    It('i21', 'Closet hanging', 'shelf', CLO_W + 0.25 + 0.9, KIT_S + 7, 9, 1.8, 7, 90, '#c8b89c', 'Closet area'),
-    It('i22', 'Closet hanging', 'shelf', CLO_W + 2.15 + 4, CLO_S - 0.25 - 0.9, 8, 1.8, 7, 0, '#c8b89c'),
+    It('i19', 'Washer / dryer', 'washer', MW + I / 2 + 1.55, E / 2 + 1.25, 3, 2.5, 6.33, 0, '#eceef0', 'W/D, 36"'),
+    It('i20', 'Island storage', 'cabinet', (MW + RW) / 2, CLO_S / 2 + 0.6, 4, 4, 3, 0, '#e6e1d8', "4' x 4'"),
+    It('i21', 'Closet hanging', 'shelf', (MW + 3.4 + RW - E / 2 - 1.9) / 2, E / 2 + 0.9, round(RW - E / 2 - 1.9 - MW - 3.4, 2), 1.8, 7, 0, '#c8b89c', 'Closet area'),
+    It('i22', 'Closet hanging', 'shelf', RW - E / 2 - 0.9, (E / 2 + CLO_S - I / 2) / 2, round(CLO_S - I / 2 - E / 2, 2), 1.8, 7, 90, '#c8b89c'),
 ]
 plan = dict(specs=dict(base['specs'], name='ADU Dec new', designName='Dec new'), walls=walls, doors=doors, windows=windows,
             rooms=rooms, items=items, fixtures=[], checkIgnore=[])
 json.dump(plan, open(os.path.join(root, 'data/plan-dec-new.json'), 'w'), indent=2)
 print('data/plan-dec-new.json:', {k: len(v) for k, v in plan.items() if isinstance(v, list)})
+print('footprint %.2f x %.2f ft; master depth %.2f; nook width %.2f' % (RW, S, KIT_N, BATH_W))
