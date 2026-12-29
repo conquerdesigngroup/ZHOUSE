@@ -24,7 +24,7 @@ export function build({ planFile = 'data/default-plan.json' } = {}) {
   }
   const builtinsJs = JSON.stringify(builtins).replace(/</g, '\\u003c');
   const headJs = JSON.stringify(head).replace(/<\//g, '<\\/');
-  const src = read('src/app.js').replace('/*@@TOOLS@@*/', () => read('src/tools.js')).replace('__HEAD__', () => headJs).replace('__DEFAULT__', () => defaultPlan).replace('__BUILTINS__', () => builtinsJs);
+  const src = read('src/app.js').replace('/*@@TOOLS@@*/', () => read('src/tools.js') + '\n' + read('src/kitchen.js')).replace('__HEAD__', () => headJs).replace('__DEFAULT__', () => defaultPlan).replace('__BUILTINS__', () => builtinsJs);
   if (/<\/script/i.test(src)) throw new Error('src/app.js must not contain a literal closing script tag; write <\\/script> instead.');
   if (/<\/style/i.test(css)) throw new Error('styles.css must not contain </style>.');
   return '<!DOCTYPE html>\n<html lang="en">\n<head>\n' + head +

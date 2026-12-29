@@ -30,6 +30,10 @@ src/tools.js         design tools (tape, clearances, paths, floors, roof, decor,
                      before the render loop), so it shares app.js's scope. Several app.js functions
                      call hooks defined here (planExtrasSVG, buildExtra, extraChecks, rimBands...).
                      It must not contain the strings __HEAD__, __DEFAULT__ or a closing script tag.
+src/kitchen.js       IKEA SEKTION-style kitchen builder (shaker ENKÖPING fronts, marble-effect top,
+                     subway splash, wall/corner/microwave cabinets). Spliced right after tools.js, same
+                     rules. buildItem calls kitFrontItem() first for any item with a `front`;
+                     buildExtra falls through to kitExtra() for wallcab/cornercab/microwave.
 data/default-plan.json  the house as drafted from the sketch ("Reset to sketch" restores it)
 data/plan-*.json     built-in designs (today: plan-v2.json = "V2", from reference/sketch-v2b.jpeg; plan-dec-new.json =
                      "Dec new", the ADU from the Dec 26 room sheets in reference/adu-dec-26.pdf).
@@ -90,6 +94,11 @@ Rules the code relies on:
 - **Wall height** = `w.h`, else the max ceiling of rooms touching either face, else `specs.ceiling`.
 - **Coordinates → three.js:** plan (x, y) → world (x, 0, y), Y up. `item.rot` in plan degrees →
   `group.rotation.y = -rot·π/180`.
+- Kitchen items (src/kitchen.js): kinds wallcab, cornercab (36" diagonal corner base), microwave
+  (drawer microwave base), dishwasher; extra item fields `front` ('' | 'enkoping' |
+  'enkoping-walnut'), `top` ('carrara' = marble effect), `splash` ('' subway | 'marble' | 'none'),
+  `glass` (wallcab glass doors), `hood` (wallcab with built-in hood), `faucet` ('black' on sinks).
+  Sizes follow IKEA US SEKTION: base 24" deep, 30" box + 4.5" legs + 1.5" top = 36"; wall cabs 15" deep.
 - Item kinds: cabinet, counter, island, range, fridge, sink, vanity, toilet, tub, shower, bed,
   sofa, chair, table, shelf, plant (see `buildItem` and `ITEM_KINDS`). Items ≥ 1.4 ft tall collide.
 - Rebuilds are full (`rebuild()` disposes and recreates the house group); trigger them via

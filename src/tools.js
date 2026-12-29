@@ -146,7 +146,7 @@ function buildExtra(it,g,add,w,d,h,c){switch(it.kind){
     put(bx(0.95,0.45,0.55,pants),0,2.95,0);var tor=put(cyl(0.56,0.45,1.75,c),0,4.0,0);tor.scale.z=0.55;put(cyl(0.13,0.15,0.3,skin),0,4.98,0);
     var hd=put(new THREE.Mesh(new THREE.SphereGeometry(0.36,18,14),mat(skin)),0,5.42,0.02);hd.scale.set(0.9,1.08,1);hd.castShadow=true;
     var hair=put(new THREE.Mesh(new THREE.SphereGeometry(0.37,18,10,0,Math.PI*2,0,Math.PI*0.55),mat('#3b2a20')),0,5.47,-0.01);hair.scale.set(0.92,1.06,1.02);return true;}
-  }return false;}
+  }return kitExtra(it,g,add,w,d,h,c);}
 function addPerson(){var c=viewCenter(),r=model.rooms.slice().sort(function(a,b){return b.w*b.d-a.w*a.d;})[0];if(r&&!document.body.classList.contains('editing'))c={x:r.x+r.w/2,y:r.y+r.d/2};
   pushUndo();var o={id:uid('i'),label:'Person 5\'10"',kind:'person',cx:snapV(c.x),cy:snapV(c.y),w:1.6,d:1,h:5.83,rot:0,color:'#4a7bd0',note:'Scale figure. Change the height to match anyone in the family.'};
   model.items.push(o);sel={type:'item',id:o.id};afterChange();onSelChange();toast('Added a 5\'10" person. Drag them anywhere; change Height in Edit to match someone in the family.',4200);}

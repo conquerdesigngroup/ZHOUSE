@@ -83,6 +83,9 @@ rooms = [
 def It(i, label, kind, cx, cy, w, d, h, rot, color, note='', **kw):
     o = dict(id=i, label=label, kind=kind, cx=round(cx, 3), cy=round(cy, 3), w=w, d=d, h=h, rot=rot, color=color, note=note); o.update(kw); return o
 bw = BATH_W + I / 2
+ENK = '#ebe8e1'                 # ENKOPING white wood effect
+KC_W = MW - I / 2 - 3          # west edge of the 3' diagonal corner base
+RG_X = KC_W - 2 - 1.5          # range center: 36" range, then the 24" microwave drawer, then the corner
 dv = BATH_W + ft(2, 7) + I
 isl_cy = S - 167 / 12.0 + ft(4, 2) / 2
 items = [
@@ -90,13 +93,26 @@ items = [
     It('i1', 'Toilet', 'toilet', (bw + dv - I / 2) / 2, E / 2 + 1.0, 2.0, 1.5, 2.5, 90, '#f4f4f4'),
     It('i2', 'Shower', 'shower', (dv + I / 2 + LW - I / 2) / 2, E / 2 + ft(3, 8) / 2, round(LW - I / 2 - dv - I / 2, 2), ft(3, 8), 7, 0, '#e8e8ea', "3'-8\" (44\") deep"),
     It('i3', 'Sink cabinet', 'vanity', (bw + LW - I / 2) / 2, BATH_S - I / 2 - ft(1, 7) / 2, round(LW - I / 2 - bw - 0.2, 2), ft(1, 7), 2.8, 0, '#5a4636', 'Two sinks', top='marble'),
-    # Kitchen
-    It('i4', 'Counter', 'counter', (LW + I / 2 + MW - I / 2 - 2) / 2, KIT_N + I / 2 + 1, round(MW - I / 2 - 2 - LW - I / 2, 2), 2, 3, 0, '#e6e1d8', '24" deep', top='quartz'),
-    It('i5', 'Stove / oven', 'range', LW + 5.7 + 1.5, KIT_N + I / 2 + 1.05, 3, 2.1, 3.05, 0, '#2d2e33', '36"'),
-    It('i6', 'Cabinets', 'counter', MW - I / 2 - 1, (KIT_N + I / 2 + 2 + PAN_N - 5.75) / 2, round(PAN_N - 5.75 - KIT_N - I / 2 - 2, 2), 2, 3, 90, '#e6e1d8', 'Microwave spot', top='quartz'),
+    # Kitchen: layout from the kitchen sheet (range on the master wall, fridge + cabinets on the east wall,
+    # diagonal corner where they meet, 80" x 50" island with the sink, 48" aisle) built from IKEA SEKTION
+    # boxes with ENKOPING white wood-effect fronts: 24" deep base, 30" boxes on 4.5" legs, 1.5" worktop = 36";
+    # wall cabinets 15" deep x 40" tall from 54" up (top at 94"). The run lays out its own modules around the
+    # range, microwave, dishwasher and sink; see src/kitchen.js.
+    It('i4', 'Base cabinets (range wall)', 'counter', (LW + I / 2 + KC_W) / 2, KIT_N + I / 2 + 1, round(KC_W - LW - I / 2, 3), 2, 3, 0, ENK, 'SEKTION base cabinets, ENKOPING white wood effect, 24" deep', top='carrara', front='enkoping'),
+    It('i5', 'Stove / oven', 'range', RG_X, KIT_N + I / 2 + 1.05, 3, 2.1, 3.05, 0, '#2d2e33', '36" slide-in range'),
+    It('i24', 'Microwave drawer', 'microwave', RG_X + 1.5 + 1, KIT_N + I / 2 + 1, 2, 2, 2.875, 0, '#c4c8cc', '24" built-in microwave drawer (sheet: "micro?")', front='enkoping'),
+    It('i23', 'Corner base (diagonal)', 'cornercab', KC_W + 1.5, KIT_N + I / 2 + 1.5, 3, 3, 3, 0, ENK, 'Diagonal corner as drawn on the kitchen sheet', top='carrara', front='enkoping'),
+    It('i6', 'Base cabinets (east wall)', 'counter', MW - I / 2 - 1, (KIT_N + I / 2 + 3 + PAN_N - 5.75) / 2, round(PAN_N - 5.75 - KIT_N - I / 2 - 3, 3), 2, 3, 90, ENK, 'SEKTION base cabinets, ENKOPING white wood effect', top='carrara', front='enkoping'),
     It('i7', 'Fridge', 'fridge', MW - I / 2 - 1.3, PAN_N - 3.25 - 1.25, 2.5, 2.6, 6, 90, '#b9bec6', '30"'),
-    It('i8', 'Kitchen island', 'island', LW + 0.2 + ft(6, 8) / 2, isl_cy, ft(6, 8), ft(4, 2), 3, 0, '#3a4a5a', '80" x 50", 48" aisle to the counter', top='quartz'),
-    It('i9', 'Island sink', 'sink', LW + 0.2 + ft(6, 8) / 2, isl_cy, 2.5, 1.6, 3, 0, '#9aa3ad', 'Drawn on the overhead sketch'),
+    It('i8', 'Kitchen island', 'island', LW + 0.2 + ft(6, 8) / 2, isl_cy, ft(6, 8), ft(4, 2), 3, 0, ENK, '80" x 50", 48" aisle to the counter; base cabinets back to back', top='carrara', front='enkoping'),
+    It('i9', 'Island sink', 'sink', LW + 0.2 + ft(6, 8) / 2, isl_cy - 1.0, 2.25, 1.6, 3, 180, '#9aa3ad', 'Drawn on the overhead sketch; 27" bowl in a 30" sink base, matte black faucet', faucet='black'),
+    It('i25', 'Dishwasher', 'dishwasher', LW + 0.2 + ft(6, 8) / 2 + 1.25 + 1, isl_cy - 1.0, 2, 2, 2.875, 180, '#b9bec6', '24" fully integrated, ENKOPING front', front='enkoping'),
+    # Wall cabinets (SEKTION 15" deep) and a cabinet over the fridge
+    It('i26', 'Wall cabinets, glass', 'wallcab', (LW + I / 2 + RG_X - 1.5) / 2, KIT_N + I / 2 + 0.625, round(RG_X - 1.5 - LW - I / 2, 3), 1.25, ft(3, 4), 0, ENK, 'Glass doors with lit shelves', front='enkoping', glass='1', elev=4.5),
+    It('i27', 'Wall cabinet with range hood', 'wallcab', RG_X, KIT_N + I / 2 + 0.625, 3, 1.25, 2.5, 0, ENK, 'Built-in hood under the doors, 28" above the cooktop', front='enkoping', hood='1', elev=ft(7, 10) - 2.5),
+    It('i28', 'Wall cabinets', 'wallcab', (RG_X + 1.5 + MW - I / 2) / 2, KIT_N + I / 2 + 0.625, round(MW - I / 2 - RG_X - 1.5, 3), 1.25, ft(3, 4), 0, ENK, '', front='enkoping', elev=4.5),
+    It('i29', 'Wall cabinets', 'wallcab', MW - I / 2 - 0.625, (KIT_N + I / 2 + 1.25 + PAN_N - 5.75) / 2, round(PAN_N - 5.75 - KIT_N - I / 2 - 1.25, 3), 1.25, ft(3, 4), 90, ENK, '', front='enkoping', elev=4.5),
+    It('i30', 'Cabinet over fridge', 'wallcab', MW - I / 2 - 1, PAN_N - 3.25 - 1.25, 2.5, 2, ft(1, 8), 90, ENK, '30" x 24" x 20"', front='enkoping', elev=ft(7, 10) - ft(1, 8)),
     It('i10', 'Pantry shelves', 'shelf', (PAN_W + MW) / 2, S - E / 2 - 0.65, 4.6, 1.3, 7, 0, '#c8b89c'),
     # Living / office (placeholders)
     It('i11', 'Sofa', 'sofa', LW - 4.5, LIV_N + 10, 7.5, 3, 2.8, 90, '#5c5f78', 'Placeholder furniture; not drawn'),
@@ -114,8 +130,16 @@ items = [
     It('i21', 'Closet hanging', 'shelf', (MW + 3.4 + RW - E / 2 - 1.9) / 2, E / 2 + 0.9, round(RW - E / 2 - 1.9 - MW - 3.4, 2), 1.8, 7, 0, '#c8b89c', 'Closet area'),
     It('i22', 'Closet hanging', 'shelf', RW - E / 2 - 0.9, (E / 2 + CLO_S - I / 2) / 2, round(CLO_S - I / 2 - E / 2, 2), 1.8, 7, 90, '#c8b89c'),
 ]
+fixtures = [
+    dict(id='f1', kind='pendant', x=round(LW + 0.2 + ft(6, 8) / 2 - 1.2, 3), y=round(isl_cy, 3), rot=0, h=None, note='Black dome pendant over the island'),
+    dict(id='f2', kind='pendant', x=round(LW + 0.2 + ft(6, 8) / 2 + 1.2, 3), y=round(isl_cy, 3), rot=0, h=None, note='Black dome pendant over the island'),
+    dict(id='f3', kind='recessed', x=round(LW + 3.5, 3), y=round(KIT_N + 3.6, 3), rot=0, h=None, note=''),
+    dict(id='f4', kind='recessed', x=round(RG_X + 1, 3), y=round(KIT_N + 3.6, 3), rot=0, h=None, note=''),
+    dict(id='f5', kind='recessed', x=round(MW - 4, 3), y=round(KIT_N + 7.5, 3), rot=0, h=None, note=''),
+    dict(id='f6', kind='recessed', x=round(MW - 4, 3), y=round(PAN_N - 2.5, 3), rot=0, h=None, note=''),
+]
 plan = dict(specs=dict(base['specs'], name='ADU Dec new', designName='Dec new'), walls=walls, doors=doors, windows=windows,
-            rooms=rooms, items=items, fixtures=[], checkIgnore=[])
+            rooms=rooms, items=items, fixtures=fixtures, checkIgnore=[])
 json.dump(plan, open(os.path.join(root, 'data/plan-dec-new.json'), 'w'), indent=2)
 print('data/plan-dec-new.json:', {k: len(v) for k, v in plan.items() if isinstance(v, list)})
 print('footprint %.2f x %.2f ft; master depth %.2f; nook width %.2f' % (RW, S, KIT_N, BATH_W))

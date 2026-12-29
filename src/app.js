@@ -367,7 +367,7 @@ function buildDoor(d){
 function chromeMat(){return mat('#dfe3e8',{metalness:0.9,roughness:0.08});}
 function steelMat(){return mat('#c4c8cc',{metalness:0.6,roughness:0.35});}
 // A gooseneck faucet standing at (x,y,z); the spout reaches toward +z.
-function faucet(g,x,y,z,s){var C=chromeMat(),R=0.3*s,H=1.05*s,p;
+function faucet(g,x,y,z,s,M){var C=M||chromeMat(),R=0.3*s,H=1.05*s,p;
   p=cyl(0.075*s,0.085*s,0.08,C);p.position.set(x,y+0.04,z);g.add(p);
   p=cyl(0.045*s,0.05*s,H,C);p.position.set(x,y+H/2,z);g.add(p);
   p=new THREE.Mesh(new THREE.TorusGeometry(R,0.045*s,10,28,Math.PI),C);p.rotation.y=Math.PI/2;p.position.set(x,y+H,z+R);p.castShadow=true;g.add(p);
@@ -396,7 +396,7 @@ function sinkHoles(it,w,d){var a=(it.rot||0)*Math.PI/180,ca=Math.cos(a),sa=Math.
 function buildItem(it){
   var g=new THREE.Group(),w=Math.max(0.2,it.w),d=Math.max(0.2,it.d),h=Math.max(0.1,it.h||3),c=it.color||'#888888';
   function add(m,x,y,z){m.position.set(x,y,z);g.add(m);return m;}
-  switch(it.kind){
+  if(!(it.front&&kitFrontItem(it,g,add,w,d,h,c)))switch(it.kind){
     case 'bed':var hb=Math.max(h+1.6,3.6);add(bx(w,1.0,d,c),0,0.5,0);add(bx(w-0.45,0.8,d-0.25,'#f3f1ee'),-0.2,1.4,0);add(bx(0.35,hb,d+0.1,c),w/2-0.175,hb/2,0);
       [-d/4,d/4].forEach(function(z){add(bx(1.1,0.35,d/2-0.45,'#ffffff'),w/2-1.0,1.95,z);});add(bx(w*0.42,0.1,d-0.15,'#5d6b7a'),-w*0.25,1.84,0);break;
     case 'sofa':add(bx(w,1.4,d,c),0,0.7,0);add(bx(0.75,h,d,c),-w/2+0.375,h/2,0);add(bx(w,2.0,0.55,c),0,1.0,-d/2+0.275);add(bx(w,2.0,0.55,c),0,1.0,d/2-0.275);
@@ -424,7 +424,7 @@ function buildItem(it){
       add(bx(w,yb-0.32,0.12,SS2),0,0.3+(yb-0.32)/2+0.01,fz2+0.06);var fh=add(cyl(0.035,0.035,w*0.62,SS2),0,yb-0.3,fz2+0.27);fh.rotation.z=Math.PI/2;
       add(bx(0.02,Hu,0.01,dk),0,yb+Hu/2,fz2+0.125);add(bx(w,0.02,0.01,dk),0,yb-0.01,fz2+0.125);
       add(bx(0.42,0.75,0.015,'#1a1b1e',{roughness:0.2}),-w/4,yb+Hu*0.42,fz2+0.125);break;}
-    case 'sink':{var sw2=Math.max(0.6,w-0.15),sd2=Math.max(0.6,d-0.1);basin(g,0,h-0.004,0,sw2,sd2,0.75,mat('#aeb4bb',{metalness:0.6,roughness:0.3}));faucet(g,0,h,-sd2/2-0.22,1);break;}
+    case 'sink':{var sw2=Math.max(0.6,w-0.15),sd2=Math.max(0.6,d-0.1);basin(g,0,h-0.004,0,sw2,sd2,0.75,mat('#aeb4bb',{metalness:0.6,roughness:0.3}));faucet(g,0,h,-sd2/2-0.22,1,it.faucet==='black'?kitHW():null);break;}
     case 'vanity':var n=it.sinks||2,vh=[],vbw=Math.min(1.35,w/n-0.35),vbd=Math.min(1.0,d-0.55);for(var i=0;i<n;i++)vh.push({x:(i+0.5)/n*w-w/2,z:0.12,w:vbw,d:vbd});
       holedBox(g,w,h-0.1,d,0,function(){return mat(c);},vh);holedBox(g,w+0.04,0.1,d,h-0.1,function(pw,pd){return topMaterial(it,'#ecebe6',pw,pd);},vh);
       vh.forEach(function(o){basin(g,o.x,h-0.004,o.z,o.w,o.d,0.45,mat('#ffffff',{roughness:0.2}));faucet(g,o.x,h,-d/2+0.2,0.6);});
@@ -1081,8 +1081,10 @@ function buildFixture(f){var D=FIX[f.kind];if(!D)return;var a=(f.rot||0)*Math.PI
   else if(D.mount==='floor'){m=bx(1,0.03,0.33,'#9aa0a8',{metalness:0.6,roughness:0.4});m.position.y=0.02;m.castShadow=false;g.add(m);}
   else{var em=new THREE.MeshStandardMaterial({color:0xfff6e6,emissive:0xffe2b0,emissiveIntensity:0.15,roughness:0.4});
     if(f.kind==='recessed'){m=new THREE.Mesh(new THREE.CylinderGeometry(0.25,0.25,0.04,20),em);m.position.y=C-0.03;}
-    else if(f.kind==='pendant'){var cord=cyl(0.015,0.015,2,'#1a1a1a');cord.position.y=C-1;g.add(cord);m=new THREE.Mesh(new THREE.ConeGeometry(0.55,0.6,20,1,true),new THREE.MeshStandardMaterial({color:0x2b2836,side:THREE.DoubleSide,metalness:0.5,roughness:0.4}));m.position.y=C-2.2;g.add(m);
-      m=new THREE.Mesh(new THREE.SphereGeometry(0.2,14,10),em);m.position.y=C-2.4;}
+    else if(f.kind==='pendant'){var cord=cyl(0.015,0.015,2.2,'#1a1a1a');cord.position.y=C-1.1;g.add(cord);m=new THREE.Mesh(new THREE.SphereGeometry(0.62,32,12,0,Math.PI*2,0,Math.PI*0.42),new THREE.MeshStandardMaterial({color:0x141416,metalness:0.2,roughness:0.55}));m.scale.y=0.9;m.position.y=C-2.75;m.castShadow=true;g.add(m);
+      m=new THREE.Mesh(new THREE.SphereGeometry(0.6,32,12,0,Math.PI*2,0,Math.PI*0.42),new THREE.MeshStandardMaterial({color:0xf4f1ea,roughness:0.7,side:THREE.BackSide,emissive:0xfff1dc,emissiveIntensity:0.25}));m.scale.y=0.9;m.position.y=C-2.75;g.add(m);
+      m=cyl(0.09,0.09,0.12,'#141416');m.position.y=C-2.2;g.add(m);
+      m=new THREE.Mesh(new THREE.SphereGeometry(0.17,14,10),em);m.position.y=C-2.55;}
     else if(f.kind==='fan'){var hub=cyl(0.25,0.3,0.35,'#2b2836');hub.position.y=C-0.9;g.add(hub);var dr=cyl(0.05,0.05,0.75,'#2b2836');dr.position.y=C-0.38;g.add(dr);
       [0,1,2,3,4].forEach(function(i){var bl=bx(2.2,0.04,0.45,'#6b5544');bl.position.set(Math.cos(i*1.2566)*1.25,C-0.85,Math.sin(i*1.2566)*1.25);bl.rotation.y=-i*1.2566;g.add(bl);});
       m=new THREE.Mesh(new THREE.SphereGeometry(0.28,14,10),em);m.position.y=C-1.1;}
@@ -1112,7 +1114,7 @@ function buildLights(){if(lightsG){scene.remove(lightsG);}lightsG=new THREE.Grou
   fixtureObjs.forEach(function(o){var f=o.f;if(LIGHT_KINDS.indexOf(f.kind)<0)return;var r=roomAt(f.x,f.y);if(r)lit[r.id]=1;var C=fixCeil(f);
     pl(f.x,f.kind==='sconce'?fixH(f)+0.3:f.kind==='pendant'?C-2.6:C-0.6,f.y,f.kind==='recessed'?0.55:f.kind==='sconce'?0.35:0.75);});
   // Rooms with no light placed still get a soft ceiling light so "lights on" works on any plan.
-  lampLights(pl,lit);
+  lampLights(pl,lit);kitLights(pl);
   model.rooms.forEach(function(r){if(lit[r.id])return;pl(r.x+r.w/2,roomCeil(r)-0.6,r.y+r.d/2,Math.min(0.85,0.3+r.w*r.d/400));});
   lightsG.visible=!!view.lightsOn;}
 $('#timeRange').addEventListener('input',function(e){view.time=parseFloat(e.target.value);$('#timeVal').textContent=fmtTime(view.time);applyLighting();saveView();});
