@@ -34,6 +34,11 @@ src/kitchen.js       IKEA SEKTION-style kitchen builder (shaker ENKÖPING fronts
                      subway splash, wall/corner/microwave cabinets). Spliced right after tools.js, same
                      rules. buildItem calls kitFrontItem() first for any item with a `front`;
                      buildExtra falls through to kitExtra() for wallcab/cornercab/microwave.
+src/realism.js       spliced after kitchen.js. Lighting realism: 4096 sun shadow map that follows the
+                     walk camera, 4 shadow-casting spotlights that ride the nearest ceiling fixtures,
+                     shorter point-light reach, env/hemisphere fill and exposure turned down (all knobs
+                     in the REAL object; it wraps applyLighting and frame calls realFrame). Also kitchen
+                     props (item field `props`), contact-shadow blobs and wall-cabinet crown (`crown`).
 data/default-plan.json  the house as drafted from the sketch ("Reset to sketch" restores it)
 data/plan-*.json     built-in designs (today: plan-v2.json = "V2", from reference/sketch-v2b.jpeg; plan-dec-new.json =
                      "Dec new", the ADU from the Dec 26 room sheets in reference/adu-dec-26.pdf).

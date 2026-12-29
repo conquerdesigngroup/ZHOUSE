@@ -1441,7 +1441,7 @@ var last=performance.now();
 function frame(now){var dt=Math.min(0.05,(now-last)/1000);last=now;
   if(rebuildQueued){rebuildQueued=false;rebuild();}
   if(view.mode==='walk')updateWalk(dt);else{stepTween(now);setOrbitCam();}
-  updateDoors(dt);updateLabels();toolsFrame(dt);renderer.render(scene,camera);requestAnimationFrame(frame);}
+  updateDoors(dt);updateLabels();toolsFrame(dt);realFrame(dt);renderer.render(scene,camera);requestAnimationFrame(frame);}
 syncViewUI();renderSpecs();renderInspector();renderChecks();rebuild();resize();
 (function(){var bb=bounds();orbit.tx=bb.cx;orbit.tz=bb.cy;})();goView('ne');tween.dur=1;
 updateDirty();
